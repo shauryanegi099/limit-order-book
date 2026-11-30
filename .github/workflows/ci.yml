@@ -1,0 +1,36 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / ${{ matrix.cxx }} / ${{ matrix.preset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cxx: g++-14,     preset: release }
+          - { os: ubuntu-24.04, cxx: g++-14,     preset: asan }
+          - { os: ubuntu-24.04, cxx: clang++-18, preset: asan }
+          - { os: ubuntu-24.04, cxx: clang++-18, preset: tsan }
+          - { os: macos-latest, cxx: clang++,    preset: asan }
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # tsan dies with "unexpected memory mapping" on newer ubuntu kernels
+      # unless ASLR entropy is turned down
+      - name: Lower ASLR entropy for TSan
+        if: runner.os == 'Linux'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DLOB_WERROR=ON
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
