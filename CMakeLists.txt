@@ -29,6 +29,9 @@ target_compile_options(lob INTERFACE
 add_executable(lob_bench bench/bench_main.cpp)
 target_link_libraries(lob_bench PRIVATE lob)
 
+add_executable(lob_demo examples/demo.cpp)
+target_link_libraries(lob_demo PRIVATE lob)
+
 include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)
