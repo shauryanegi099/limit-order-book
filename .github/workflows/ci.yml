@@ -18,7 +18,7 @@ jobs:
     env:
       CXX: ${{ matrix.cxx }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # tsan dies with "unexpected memory mapping" on newer ubuntu kernels
       # unless ASLR entropy is turned down

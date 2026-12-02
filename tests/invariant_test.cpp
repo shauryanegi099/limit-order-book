@@ -39,7 +39,9 @@ TEST(MapBookInvariants, RandomFlow) {
     // never crossed. if bid >= ask something should have traded and didn't
     const auto bid = book.best_bid();
     const auto ask = book.best_ask();
-    if (bid && ask) ASSERT_LT(*bid, *ask);
+    if (bid && ask) {
+      ASSERT_LT(*bid, *ask);
+    }
 
     for (; seen < rec.trades.size(); ++seen) {
       const Trade& t = rec.trades[seen];
